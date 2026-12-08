@@ -20,7 +20,8 @@ for i in $(seq 1 60); do
   if [ "$1" = "errored" ]; then echo "Pages 部署失败"; exit 1; fi
   sleep 5
 done
-for u in "" "edit.html" "projects/index.json"; do
+PARTS=$(python3 -c "import json;m=json.load(open('models/models.json'));print(' '.join([m['ort']['wasm']]+['models/'+p[0] for x in m['models'].values() for p in x['parts']]))")
+for u in "" "edit.html" "cutout.html" "projects/index.json" "assets/theme.js" "assets/cutout.js" "models/models.json" "assets/vendor/ort/ort.webgpu.min.mjs" $PARTS; do
   printf '%s %s\n' "$(curl -s --noproxy '*' -o /dev/null -w '%{http_code}' "$BASE$u?t=$(date +%s)")" "$BASE$u"
 done
 for p in projects/*/config.json; do

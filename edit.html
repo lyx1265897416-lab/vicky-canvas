@@ -5,7 +5,9 @@
 <meta name="robots" content="noindex">
 <title>调图</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/app.css?v=855e67eb">
+<script src="assets/theme.js?v=6e41744f"></script>
+<link rel="stylesheet" href="assets/app.css?v=76b05bc4">
+<link rel="modulepreload" id="cutjs" href="assets/cutout.js?v=92c91547">
 </head><body>
 <div id="app">
   <header id="top">
@@ -28,6 +30,8 @@
     <button class="ibtn d-only" id="zfit" title="适应屏幕 ⇧1"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <div class="vsep d-only"></div>
     <div id="cmp-seg" class="seg d-only" title="对照：C 键一键切换"></div>
+    <button class="ibtn d-only" id="cut-btn" title="抠图：去背景，导出透明 / 白底 PNG，或加到画布"><svg class="i" viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7L17 4M15.7 15.7L7 4"/></svg><span class="lbl">抠图</span></button>
+    <button class="ibtn d-only" id="theme-btn" title="外观" aria-label="外观"></button>
     <button class="ibtn" id="more" title="更多" aria-label="更多"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
     <button class="ibtn" id="help-btn" title="帮助" aria-label="帮助"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 014.8.9c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17.2v.1"/></svg></button>
     <button class="primary d-only" id="confirm"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>确认</button>
@@ -72,5 +76,5 @@
 <div id="menu" role="menu"></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
 <div id="toast"></div>
-<script src="assets/app.js?v=ecf65569"></script>
+<script src="assets/app.js?v=2c687daf"></script>
 </body></html>

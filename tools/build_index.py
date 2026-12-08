@@ -55,15 +55,18 @@ def compose(pdir, it, S):
 
 
 def stamp():
-    """edit.html 里 app.js / app.css 的 ?v= 换成内容哈希，改了工具代码手机上不会读到旧缓存"""
+    """各页面里 app.js / app.css / theme.js / cutout.js 的 ?v= 换成内容哈希，改了工具代码手机上不会读到旧缓存"""
     import hashlib
     import re
     root = vc.ROOT
-    html = (root / 'edit.html').read_text(encoding='utf-8')
-    for f in ('app.js', 'app.css'):
-        h = hashlib.md5((root / 'assets' / f).read_bytes()).hexdigest()[:8]
-        html = re.sub(r'assets/' + re.escape(f) + r'\?v=[^"]*', f'assets/{f}?v={h}', html)
-    (root / 'edit.html').write_text(html, encoding='utf-8')
+    for page in ('edit.html', 'index.html', 'cutout.html'):
+        if not (root / page).is_file():
+            continue
+        html = (root / page).read_text(encoding='utf-8')
+        for f in ('app.js', 'app.css', 'theme.js', 'cutout.js'):
+            h = hashlib.md5((root / 'assets' / f).read_bytes()).hexdigest()[:8]
+            html = re.sub(r'assets/' + re.escape(f) + r'\?v=[^"\']*', f'assets/{f}?v={h}', html)
+        (root / page).write_text(html, encoding='utf-8')
 
 
 def main():

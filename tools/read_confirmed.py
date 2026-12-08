@@ -38,3 +38,5 @@ else:
     j = json.loads(latest.read_text(encoding='utf-8'))
     n = sum(len(b) for a2 in j['pos'].values() for b in a2.values())
     print(f'{a.id}：第 {j["n"]} 版 · {j["saved_at"]} · 确认码 {j["code"]} · {len(j["pos"])} 个条目 / {n} 个层位置\n{latest}')
+    for u in j.get('added') or []:   # 她在页面里抠图加进来的层（图片在本机）
+        print(f'  抠图层 {u["id"]}（{u["label"]}，{u["item"]}，{u["w"]}×{u["h"]}）→ {u["file"]}')

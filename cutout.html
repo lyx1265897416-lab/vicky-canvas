@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141417">
+<meta name="robots" content="noindex">
+<title>抠图 · Vicky 调图</title>
+<link rel="icon" href="data:,">
+<script src="assets/theme.js?v=6e41744f"></script>
+<link rel="stylesheet" href="assets/app.css?v=76b05bc4">
+</head><body>
+<div id="toast"></div>
+<script type="module">
+// 独立抠图页：不属于任何项目，只做下载。高质量模式照样走电脑上的 gateway（地址从 site.json → relays.json 读）。
+import { openCutout } from './assets/cutout.js?v=92c91547';
+const Q = new URLSearchParams(location.search);
+let tT = 0;
+const toast = (t, cls = '') => { const e = document.getElementById('toast'); e.textContent = t; e.className = 'show ' + cls; clearTimeout(tT); tT = setTimeout(() => e.className = '', 2600); };
+async function gateway() {
+  if (Q.get('gw')) return Q.get('gw').replace(/\/$/, '');
+  const site = await fetch('site.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({}));
+  const u = site.relays || 'https://lyx1265897416-lab.github.io/realtime-drama-app/relays.json';
+  const j = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+  if (!j.gateway) throw new Error('找不到电脑地址'); return j.gateway.replace(/\/$/, '');
+}
+openCutout({ standalone: true, toast, gateway });
+</script>
+</body></html>

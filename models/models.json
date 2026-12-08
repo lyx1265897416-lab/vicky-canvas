@@ -1,0 +1,24 @@
+{
+ "ort": {
+  "mjs": "assets/vendor/ort/ort-wasm-simd-threaded.asyncify.mjs",
+  "wasm": "assets/vendor/ort/ort-wasm-simd-threaded.asyncify.wasm",
+  "wasmBytes": 28747738,
+  "version": "onnxruntime-web 1.31.1 (MIT)"
+ },
+ "models": {
+  "isnet-anime": {
+   "label": "插画",
+   "hint": "插画 / 动漫 / 游戏立绘",
+   "parts": [["isnet-anime/model.h16.part0", 46000000, "1b76ec369181"], ["isnet-anime/model.h16.part1", 42077609, "ab42cca37287"]],
+   "size": 1024, "mean": [0.485, 0.456, 0.406], "std": [1, 1, 1], "post": "minmax",
+   "license": "Apache-2.0", "source": "SkyTNT/anime-segmentation（ISNet），ONNX 取自 rembg Release isnet-anime.onnx，权重转 fp16 存储"
+  },
+  "isnet-general": {
+   "label": "照片",
+   "hint": "真人照片 / 商品",
+   "parts": [["isnet-general/model.h16.part0", 46000000, "f669d25c3398"], ["isnet-general/model.h16.part1", 44634231, "fad06dd03568"]],
+   "size": 1024, "mean": [0.485, 0.456, 0.406], "std": [1, 1, 1], "post": "minmax",
+   "license": "Apache-2.0", "source": "xuebinqin/DIS（IS-Net general use），ONNX 取自 rembg Release isnet-general-use.onnx，权重转 fp16 存储"
+  }
+ }
+}

@@ -23,7 +23,18 @@ const ICON = {
   up: '<svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>', down: '<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
   left: '<svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>', right: '<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   check: '✓',
+  trash: '<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>',
+  cut: '<svg class="i" viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7L17 4M15.7 15.7L7 4"/></svg>',
+  sun: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  moon: '<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>',
 };
+// 画布上的颜色随深浅主题换（选中框、标签、参考框在浅色背景上也要看得清）
+const PALS = {
+  dark: { frame: 'rgba(255,255,255,.14)', label: 'rgba(236,235,232,.55)', sel: '#e7b45a', base: '#5fcfe3', hover: 'rgba(231,180,90,.55)', halo: 'rgba(0,0,0,.5)', snap: '#ff4fd8', knob: '#141210', empty: 'rgba(255,255,255,.04)' },
+  light: { frame: 'rgba(0,0,0,.2)', label: 'rgba(28,28,30,.62)', sel: '#c98a12', base: '#0a93ad', hover: 'rgba(201,138,18,.65)', halo: 'rgba(255,255,255,.9)', snap: '#e0169f', knob: '#ffffff', empty: 'rgba(0,0,0,.05)' },
+};
+const TH = window.VCTheme || { current: () => 'dark', mode: () => 'auto', set() {}, onChange() {}, label: () => '' };
+let PAL = PALS[TH.current()] || PALS.dark;
 
 // ───────── 配置 ─────────
 if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(PID)) { location.replace('./'); return; }
@@ -52,6 +63,26 @@ const DEF = Object.fromEntries(C.items.map(it => [it.id, clone(it.defaults)]));
 function hashStr(s) { let a = 5381; for (let i = 0; i < s.length; i++) a = (a * 33 ^ s.charCodeAt(i)) >>> 0; return a.toString(36); }
 const REV = C.rev || hashStr(JSON.stringify(DEF));
 const LSK = `vcanvas:${PID}:${REV}`;
+
+// ───────── 抠图加进来的图层：图片存在这台设备的 IndexedDB（vcanvas/layers），位置跟别的层一样存 localStorage；确认时图片先传到电脑 ─────────
+let udbP = null;
+const idb = () => udbP || (udbP = new Promise((ok, no) => { const r = indexedDB.open('vcanvas', 1); r.onupgradeneeded = () => r.result.createObjectStore('layers', { keyPath: 'key' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+const udbReq = (mode, fn) => idb().then(db => new Promise((ok, no) => { const t = db.transaction('layers', mode), rq = fn(t.objectStore('layers')); t.oncomplete = () => ok(rq && rq.result); t.onerror = () => no(t.error || new Error('存不进浏览器（空间不够？）')); }));
+const udbAll = () => udbReq('readonly', o => o.getAll()).then(a => (a || []).filter(r => r.pid === PID)).catch(() => []);
+async function shaHex(blob) { const d = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function placeFor(z, w, hh) {   // 新加的抠图层：放在画框中间，宽不超过 80%、高不超过 70%
+  const S = SZ[z], s = Math.min(1, S.w * 0.8 / w, S.h * 0.7 / hh);
+  return { x: Math.round((S.w - w * s) / 2), y: Math.round((S.h - hh * s) / 2), s: r3(s), r: 0, o: 1 };
+}
+function mountUser(rec) {
+  const I = IT[rec.item]; if (!I || I.L[rec.id]) return false;
+  const l = { id: rec.id, type: 'image', label: rec.label, src: URL.createObjectURL(rec.blob), w: rec.w, h: rec.h, gb: rec.gb || [0, 0, rec.w, rec.h], adjust: ['x', 'y', 's', 'r', 'o'], scale: [0.05, 8], user: rec };
+  I.layers.push(l); I.L[l.id] = l;
+  for (const z of I.sizes) { const q = rec.place[z] || placeFor(z, rec.w, rec.h); I.defaults[z][l.id] = clone(q); DEF[I.id][z][l.id] = clone(q); }
+  return true;
+}
+for (const rec of await udbAll()) mountUser(rec);
+const userLayers = () => C.items.flatMap(I => I.layers.filter(l => l.user));
 
 // ───────── 状态 ─────────
 let pos = clone(DEF);
@@ -131,12 +162,47 @@ function travel(d) {
   persist(); refresh();
 }
 
+async function addUserLayer(blob, meta) {
+  const I = it(), sha = await shaHex(blob), id = 'u-' + sha.slice(0, 8) + Date.now().toString(36).slice(-4);
+  const rec = { key: PID + '/' + id, pid: PID, id, item: I.id, label: meta.label || '抠图', w: meta.w, h: meta.h, gb: [0, 0, meta.w, meta.h], blob, sha: sha.slice(0, 16), place: {}, created: Date.now() };
+  for (const z of I.sizes) rec.place[z] = placeFor(z, rec.w, rec.h);
+  await udbReq('readwrite', o => o.put(rec));
+  mountUser(rec);
+  for (const z of I.sizes) pos[I.id][z][id] = clone(rec.place[z]);
+  for (const st of HS.st) { const P = JSON.parse(st.s); for (const z of I.sizes) if (P[I.id] && P[I.id][z]) P[I.id][z][id] = clone(rec.place[z]); st.s = JSON.stringify(P); }   // 撤销不会把新层弄丢
+  ui.sel = id; persist(); refresh(); ovDirty(true);
+  toast(`已加到「${I.name || I.id}」的所有尺寸 · 拖动调位置`, 'ok');
+  return id;
+}
+function removeUserLayer(l) {
+  ask('删掉这张抠图？', '从这个项目的画布里拿掉（图片只存在这台设备上，删了找不回；已经确认存给 Claude 的版本不受影响）。', '删除', async () => {
+    const I = IT[l.user.item];
+    I.layers = I.layers.filter(x => x !== l); delete I.L[l.id];
+    for (const z of I.sizes) { delete I.defaults[z][l.id]; delete DEF[I.id][z][l.id]; delete pos[I.id][z][l.id]; }
+    for (const st of HS.st) { const P = JSON.parse(st.s); for (const z of I.sizes) if (P[I.id] && P[I.id][z]) delete P[I.id][z][l.id]; st.s = JSON.stringify(P); }
+    if (ui.sel === l.id) ui.sel = null;
+    try { await udbReq('readwrite', o => o.delete(l.user.key)); } catch (e) {}
+    URL.revokeObjectURL(l.src); persist(); refresh(); ovDirty(true); toast('已删掉');
+  });
+}
+const imgURL = src => /^(blob|data):/.test(src) ? src : new URL(ROOT + src, location.href).href;
+let cutMod = null;
+async function openCut() {
+  try { cutMod = cutMod || await import(($('#cutjs') || {}).href || './assets/cutout.js'); }
+  catch (e) { toast('抠图模块没加载上，刷新再试', 'warn'); return; }
+  const I = it(), z = ui.size, l = ui.sel && I.L[ui.sel], srcs = [];
+  if (l && l.type === 'image' && !l.follow) srcs.push({ url: imgURL(l.src), label: '用选中的层', name: `${I.id}-${l.label || l.id}` });
+  const v = curOpts(I, z).variant; if (v && v.src) srcs.push({ url: imgURL(v.src), label: '用当前底图', name: `${I.id}-底图` });
+  closeMenu(); closeSheets();
+  cutMod.openCutout({ toast, gateway, sources: srcs, addLayer: addUserLayer });
+}
+
 // ───────── 图片 / 文字 ─────────
 const IM = {};
 function img(src) {
   if (!src) return null;
   let e = IM[src];
-  if (!e) { e = IM[src] = new Image(); e.decoding = 'async'; e.onload = () => { req(); ovDirty(); }; e.src = ROOT + src; }
+  if (!e) { e = IM[src] = new Image(); e.decoding = 'async'; e.onload = () => { req(); ovDirty(); }; e.src = /^(blob|data):/.test(src) ? src : ROOT + src; }
   return e.complete && e.naturalWidth ? e : null;
 }
 function preload(I) { for (const z of I.sizes) { for (const v of I.bases[z].variants) img(v.src); } for (const l of I.layers) { img(l.src); for (const s of Object.values(l.srcBySize || {})) img(s); } }
@@ -187,7 +253,7 @@ function drawLayer(x, I, z, l, q, src) {
   } else {
     const im = img(src);
     if (im) x.drawImage(im, 0, 0, w * s, hh * s);
-    else { pending++; x.fillStyle = 'rgba(255,255,255,.04)'; x.fillRect(0, 0, w * s, hh * s); }
+    else { pending++; x.fillStyle = PAL.empty; x.fillRect(0, 0, w * s, hh * s); }
   }
   x.restore();
 }
@@ -278,8 +344,8 @@ function draw() {
     if (ui.guides) drawGuides(ctx, S, f.ox === 0);
     ctx.restore(); ctx.restore();
     const fx = view.x + f.ox * view.z, fy = view.y, fw = S.w * view.z, fh = S.h * view.z;
-    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(fx) - .5, Math.round(fy) - .5, Math.round(fw) + 1, Math.round(fh) + 1);
-    ctx.font = '500 11.5px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = 'rgba(236,235,232,.55)';
+    ctx.save(); ctx.strokeStyle = PAL.frame; ctx.lineWidth = 1; ctx.strokeRect(Math.round(fx) - .5, Math.round(fy) - .5, Math.round(fw) + 1, Math.round(fh) + 1);
+    ctx.font = '500 11.5px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = PAL.label;
     let lab = ui.cmp === 'side' ? f.label : `${S.label}  ${S.w}×${S.h}${f.label ? '  ·  ' + f.label : ''}`;
     while (lab.length > 2 && ctx.measureText(lab).width > fw) lab = lab.slice(0, -2) + '…';
     ctx.fillText(lab, fx, fy - 8); ctx.restore();
@@ -288,6 +354,7 @@ function draw() {
   chip();
 }
 const toS = (x, y) => [view.x + x * view.z, view.y + y * view.z];
+const poly = pts => { ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); };
 function tag(x, y, text, bg) {
   ctx.save(); ctx.font = '600 12px -apple-system, "PingFang SC", sans-serif';
   const w = ctx.measureText(text).width + 14, cw = stage.clientWidth, ch = stage.clientHeight;
@@ -309,36 +376,37 @@ const editable = l => !(ui.cmp === 'swap' && cmpOpts(it(), ui.size).baseOnly && 
 function overlay(I, z, S) {
   if (hover && hover !== ui.sel && I.L[hover] && I.L[hover].type !== 'base' && !drag) {
     const l = I.L[hover], pts = corners(I, z, l, getQ(I, z, l)).map(p => toS(...p));
-    ctx.save(); ctx.strokeStyle = 'rgba(231,180,90,.55)'; ctx.lineWidth = 1; ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.stroke(); ctx.restore();
+    ctx.save(); poly(pts); ctx.strokeStyle = PAL.halo; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = PAL.hover; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
   }
   const l = ui.sel && I.L[ui.sel];
   if (l && editable(l)) {
     const q = getQ(I, z, l);
     if (l.type === 'base') {
       const [a, b] = toS(0, 0);
-      ctx.save(); ctx.strokeStyle = '#5fcfe3'; ctx.lineWidth = 2; ctx.strokeRect(a + 1, b + 1, S.w * view.z - 2, S.h * view.z - 2);
-      const p = corners(I, z, l, q).map(p => toS(...p)); ctx.setLineDash([5, 4]); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(95,207,227,.6)';
-      ctx.beginPath(); p.forEach((pp, k) => k ? ctx.lineTo(...pp) : ctx.moveTo(...pp)); ctx.closePath(); ctx.stroke(); ctx.restore();
-      tag(a + 8, b + 8, `${l.label || '底图'}${isLocked(I, l) ? '（已锁定）' : '  拖动 = 换裁切位置'}`, '#5fcfe3');
+      ctx.save(); ctx.strokeStyle = PAL.halo; ctx.lineWidth = 4; ctx.strokeRect(a + 1, b + 1, S.w * view.z - 2, S.h * view.z - 2);
+      ctx.strokeStyle = PAL.base; ctx.lineWidth = 2; ctx.strokeRect(a + 1, b + 1, S.w * view.z - 2, S.h * view.z - 2);
+      const p = corners(I, z, l, q).map(p => toS(...p)); ctx.setLineDash([5, 4]); poly(p);
+      ctx.lineWidth = 3; ctx.strokeStyle = PAL.halo; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = PAL.base; ctx.stroke(); ctx.restore();
+      tag(a + 8, b + 8, `${l.label || '底图'}${isLocked(I, l) ? '（已锁定）' : '  拖动 = 换裁切位置'}`, PAL.base);
     } else {
       const p = corners(I, z, l, q).map(p => toS(...p));
-      ctx.save(); ctx.strokeStyle = '#e7b45a'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
-      ctx.beginPath(); p.forEach((pp, k) => k ? ctx.lineTo(...pp) : ctx.moveTo(...pp)); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.save(); ctx.setLineDash([6, 4]); poly(p); ctx.strokeStyle = PAL.halo; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.strokeStyle = PAL.sel; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
       for (const hd of handles(I, z, l, q)) {
-        if (hd.kind === 'rot') { ctx.beginPath(); ctx.moveTo(hd.ax, hd.ay); ctx.lineTo(hd.x, hd.y); ctx.stroke(); ctx.beginPath(); ctx.arc(hd.x, hd.y, 5, 0, 7); ctx.fillStyle = '#141210'; ctx.fill(); ctx.stroke(); }
+        if (hd.kind === 'rot') { ctx.beginPath(); ctx.moveTo(hd.ax, hd.ay); ctx.lineTo(hd.x, hd.y); ctx.stroke(); ctx.beginPath(); ctx.arc(hd.x, hd.y, 5, 0, 7); ctx.fillStyle = PAL.knob; ctx.fill(); ctx.stroke(); }
         else { ctx.fillStyle = '#fff'; ctx.fillRect(hd.x - 4, hd.y - 4, 8, 8); ctx.strokeRect(hd.x - 4, hd.y - 4, 8, 8); }
       }
       ctx.restore();
-      const b = bbox(p); tag(b[0], b[1] - 28, (l.label || l.id) + (isLocked(I, l) ? '（已锁定）' : ''), '#e7b45a');
+      const b = bbox(p); tag(b[0], b[1] - 28, (l.label || l.id) + (isLocked(I, l) ? '（已锁定）' : ''), PAL.sel);
     }
   }
   if (snapLines.length) {
-    ctx.save(); ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 1;
+    ctx.save();
     for (const s of snapLines) {
       ctx.beginPath();
       if (s.a === 'x') { const [X] = toS(s.v, 0); ctx.moveTo(Math.round(X) + .5, view.y - 20); ctx.lineTo(Math.round(X) + .5, view.y + S.h * view.z + 20); }
       else { const [, Y] = toS(0, s.v); ctx.moveTo(view.x - 20, Math.round(Y) + .5); ctx.lineTo(view.x + S.w * view.z + 20, Math.round(Y) + .5); }
-      ctx.stroke();
+      ctx.strokeStyle = PAL.halo; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = PAL.snap; ctx.lineWidth = 1; ctx.stroke();
     }
     ctx.restore();
   }
@@ -517,6 +585,7 @@ function nudge(dx, dy) {
 }
 const typing = e => e.target.closest && e.target.closest('input,textarea,select,[contenteditable]');
 window.addEventListener('keydown', e => {
+  if (document.getElementById('cut')) return;   // 抠图界面开着时不动画布
   const mod = e.metaKey || e.ctrlKey, k = e.key;
   if (mod && (k === 'z' || k === 'Z')) { if (typing(e)) return; e.preventDefault(); travel(e.shiftKey ? 1 : -1); return; }
   if (mod && (k === 'y' || k === 'Y')) { if (typing(e)) return; e.preventDefault(); travel(1); return; }
@@ -584,6 +653,7 @@ function layersPanel() {
     const lock = h('button', { class: 'b' + (lk ? ' act' : ''), title: l.follow ? '跟随底图，不能单独动' : lk ? '解锁' : '锁定（锁住就拖不动）', html: lk ? ICON.lock : ICON.unlock });
     lock.onclick = ev => { ev.stopPropagation(); if (l.follow) return; if (lk) delete ui.locked[k]; else ui.locked[k] = true; persist(); refresh(); };
     row.append(eye, lock);
+    if (l.user) { const del = h('button', { class: 'b', title: '删掉这张抠图', html: ICON.trash }); del.onclick = ev => { ev.stopPropagation(); removeUserLayer(l); }; row.append(del); }
     if (!l.follow) row.onclick = () => { if (hid) { toast('这一层隐藏着，先点眼睛显示'); return; } select(l.id); };
     box.append(row);
   }
@@ -762,7 +832,10 @@ function ask(title, text, okText, fn) {
 function moreMenu(anchor) {
   const I = it(), ct = cmpTargets(I, ui.size);
   openMenu(anchor, [
-    { head: '视图' },
+    { t: '抠图（去背景）…', fn: openCut },
+    '-', { head: '外观' },
+    ...['auto', 'light', 'dark'].map(m => ({ t: TH.label(m), on: TH.mode() === m, fn: () => TH.set(m) })),
+    '-', { head: '视图' },
     { t: '参考线 / 安全区', k: 'G', on: ui.guides, fn: () => { ui.guides = !ui.guides; persist(); req(); } },
     { t: '拖动时吸附', on: ui.snap, fn: () => { ui.snap = !ui.snap; persist(); toast(ui.snap ? '吸附：开（按住 ⌥ 或 ⌘ 临时关）' : '吸附：关'); } },
     { t: '半透明显示画框外', on: ui.outside, fn: () => { ui.outside = !ui.outside; persist(); req(); } },
@@ -778,6 +851,11 @@ function moreMenu(anchor) {
   ]);
 }
 $('#more').onclick = e => moreMenu(e.currentTarget);
+$('#theme-btn').onclick = e => openMenu(e.currentTarget, [{ head: '外观' }, ...['auto', 'light', 'dark'].map(m => ({ t: TH.label(m), on: TH.mode() === m, fn: () => TH.set(m) }))]);
+$('#cut-btn').onclick = openCut;
+const themeIcon = () => { $('#theme-btn').innerHTML = TH.current() === 'light' ? ICON.sun : ICON.moon; $('#theme-btn').title = '外观：' + TH.label(); };
+themeIcon();
+TH.onChange(t => { PAL = PALS[t] || PALS.dark; themeIcon(); req(); ovDirty(true); previews(); });
 function ioDialog() {
   payload().then(p => {
     modal(`<h2>导出 / 导入</h2><p>当前位置（确认码 <b class="num">${p.code}</b>）：</p><textarea id="io-out" readonly></textarea>
@@ -801,6 +879,11 @@ function openHelp() {
    <li><b>撤销</b>：⌘Z 撤销，⇧⌘Z 重做；手机用底部按钮。重置分本层 / 本尺寸 / 全部。</li>
    <li><b>多尺寸</b>：左下（手机在底部）是所有尺寸的缩略图，改哪个都实时更新，点一下切过去。</li>
    <li><b>确认</b>：调好点「确认」，所有尺寸一起存给 Claude，会显示第几版和确认码。存不上时会自动复制 JSON，把它和确认码发给 Claude 就行。</li>
+   <li><b>抠图</b>：顶栏「抠图」（手机在 ⋯ 菜单里）。上传一张图，或用选中的层 / 当前底图，点「开始抠图」。
+     「高质量」在 Vicky 电脑上算，头发和复杂背景最干净，一张十几秒；「快速」在浏览器里算，不到 1 秒，第一次要下载约 110MB 模型（有进度条，之后不用再下）。
+     边缘不干净就拖「收缩」去掉一圈杂边，「羽化」让边缘更柔。可以下载透明 PNG、白底 PNG，或点「加到画布」变成一个能拖的图层（图层里的垃圾桶可以删掉）。
+     加进来的抠图会跟着「确认」一起存给 Claude。</li>
+   <li><b>深色 / 浅色</b>：顶栏太阳 / 月亮按钮（手机在 ⋯ 菜单的「外观」），默认跟随系统，手动选过就记住。</li>
   </ul>
   <p style="color:var(--mut)">调的过程会自动记在这台设备上，关掉再开还在。</p>
   <p style="color:var(--mut)">快捷键：<kbd>⌘Z</kbd> 撤销 · <kbd>⇧⌘Z</kbd> 重做 · <kbd>⇧1</kbd> 适应 · <kbd>⇧0</kbd> 100% · <kbd>+</kbd><kbd>−</kbd> 缩放 · <kbd>C</kbd> 对照 · <kbd>G</kbd> 参考线 · <kbd>[</kbd><kbd>]</kbd> 换尺寸 · <kbd>Tab</kbd> 换层 · <kbd>Esc</kbd> 取消选中</p>
@@ -846,6 +929,8 @@ async function codeOf(p) {
 async function payload() {
   const out = C.output || {}, p = { project: PID, v: out.v || 'canvas1', ...(out.extra || {}), exported: new Date().toISOString(), pos: outPos() };
   if (SELFTEST) p.selftest = true;
+  const U = userLayers();
+  if (U.length) p.added = U.map(l => ({ id: l.id, item: l.user.item, label: l.label, w: l.w, h: l.h, gb: l.gb, asset: l.user.sha }));
   p.code = await codeOf(p.pos);
   return p;
 }
@@ -876,7 +961,18 @@ async function doConfirm() {
   const c = $('#cfm'); c.className = 'cfm'; c.textContent = '正在保存…'; toast('正在保存…');
   const p = await payload();
   try {
-    const g = await gateway(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+    const g = await gateway();
+    for (const l of userLayers()) {   // 抠图层的图片先传到电脑（同一张只存一份）
+      c.textContent = `正在上传抠图「${l.label}」…`;
+      const c2 = new AbortController(), t2 = setTimeout(() => c2.abort(), 60000);
+      const ra = await fetch(`${g}/canvas-confirm/asset?p=${encodeURIComponent(PID)}${SELFTEST ? '&selftest=1' : ''}`, { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: l.user.blob, signal: c2.signal });
+      clearTimeout(t2);
+      const ja = await ra.json().catch(() => ({}));
+      if (!ra.ok || !ja.ok) throw new Error('抠图上传失败：' + (ja.err || 'HTTP ' + ra.status));
+      if (ja.asset !== l.user.sha) { const a = p.added.find(x => x.id === l.id); if (a) a.asset = ja.asset; }
+    }
+    c.textContent = '正在保存…';
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
     const r = await fetch(g + '/canvas-confirm/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), signal: ctl.signal });
     clearTimeout(tm);
     const j = await r.json().catch(() => ({}));
@@ -889,7 +985,7 @@ async function doConfirm() {
     const t = JSON.stringify(p, null, 1), ok = await copyText(t);
     const why = e.name === 'AbortError' ? '保存服务超时' : /fetch|network|load/i.test(e.message || '') ? '连不上保存服务（网络不通，或电脑上的保存服务没开）' : (e.message || String(e));
     c.className = 'cfm warnc'; c.textContent = `没存上（${why}）。` + (ok ? `JSON 已复制，发给 Claude 即可 · 确认码 ${p.code}` : `请在弹窗里复制 JSON 发给 Claude · 确认码 ${p.code}`);
-    modal(`<h2>没存上</h2><p>原因：${esc(why)}</p><p>${ok ? 'JSON 已经复制好了，' : ''}把下面的 JSON 和确认码一起发给 Claude 就行：</p><div class="code">${p.code}</div><textarea id="fb" readonly></textarea><div class="acts"><button class="btn" id="fb-copy">复制 JSON</button><button class="primary" id="fb-ok">好</button></div>`);
+    modal(`<h2>没存上</h2><p>原因：${esc(why)}</p><p>${ok ? 'JSON 已经复制好了，' : ''}把下面的 JSON 和确认码一起发给 Claude 就行${p.added ? '（里面有抠图层：图片要另外发，在抠图里「下载透明 PNG」）' : ''}：</p><div class="code">${p.code}</div><textarea id="fb" readonly></textarea><div class="acts"><button class="btn" id="fb-copy">复制 JSON</button><button class="primary" id="fb-ok">好</button></div>`);
     $('#fb').value = t; $('#fb-copy').onclick = async () => toast(await copyText(t) ? '已复制' : '没能复制，请长按全选复制');
     $('#fb-ok').onclick = closeModal;
   } finally { bs.forEach(b => b.disabled = false); saving = false; }
@@ -911,5 +1007,5 @@ fixCtx(); preload(it());
 layout(); refresh(); ovBuild(); fit();
 setTimeout(() => $('#loading').remove(), 50);
 setTimeout(() => C.items.forEach(preload), 2500);   // 其余条目的图后台预载，切换时不用等
-window.__vc = { get pending() { return pending; }, get pos() { return pos; }, ui, view, payload, outPos, fit, travel, select, setSize, setItem, setCmp, nudge };   // 自测脚本用
+window.__vc = { get pending() { return pending; }, get pos() { return pos; }, ui, view, payload, outPos, fit, travel, select, setSize, setItem, setCmp, nudge, addUserLayer, openCut, userLayers, doConfirm };   // 自测脚本用
 })();
