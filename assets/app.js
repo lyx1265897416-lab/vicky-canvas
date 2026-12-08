@@ -887,7 +887,7 @@ async function doConfirm() {
     $('#ok1').onclick = closeModal;
   } catch (e) {
     const t = JSON.stringify(p, null, 1), ok = await copyText(t);
-    const why = e.name === 'AbortError' ? '保存服务超时' : /fetch|network|load/i.test(e.message || '') ? '连不上保存服务（网络不通，或 Vicky 那台电脑没开）' : (e.message || String(e));
+    const why = e.name === 'AbortError' ? '保存服务超时' : /fetch|network|load/i.test(e.message || '') ? '连不上保存服务（网络不通，或电脑上的保存服务没开）' : (e.message || String(e));
     c.className = 'cfm warnc'; c.textContent = `没存上（${why}）。` + (ok ? `JSON 已复制，发给 Claude 即可 · 确认码 ${p.code}` : `请在弹窗里复制 JSON 发给 Claude · 确认码 ${p.code}`);
     modal(`<h2>没存上</h2><p>原因：${esc(why)}</p><p>${ok ? 'JSON 已经复制好了，' : ''}把下面的 JSON 和确认码一起发给 Claude 就行：</p><div class="code">${p.code}</div><textarea id="fb" readonly></textarea><div class="acts"><button class="btn" id="fb-copy">复制 JSON</button><button class="primary" id="fb-ok">好</button></div>`);
     $('#fb').value = t; $('#fb-copy').onclick = async () => toast(await copyText(t) ? '已复制' : '没能复制，请长按全选复制');
