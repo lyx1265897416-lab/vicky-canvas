@@ -187,7 +187,7 @@ function drawLayer(x, I, z, l, q, src) {
   } else {
     const im = img(src);
     if (im) x.drawImage(im, 0, 0, w * s, hh * s);
-    else { x.fillStyle = 'rgba(255,255,255,.04)'; x.fillRect(0, 0, w * s, hh * s); }
+    else { pending++; x.fillStyle = 'rgba(255,255,255,.04)'; x.fillRect(0, 0, w * s, hh * s); }
   }
   x.restore();
 }
@@ -218,7 +218,7 @@ function renderThumb(c, I, z, k, o) {
 
 const stage = $('#stage'), cv = $('#cv'), ctx = cv.getContext('2d');
 const view = { z: 1, x: 0, y: 0, fit: true };
-let snapLines = [], hover = null, rafId = 0;
+let snapLines = [], hover = null, rafId = 0, pending = 0;
 function req() { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; draw(); }); }
 function framesNow() {
   const S = SZ[ui.size], gap = Math.round(S.w * 0.08);
@@ -267,6 +267,7 @@ function draw() {
   if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
   if (!ui.size) return;
+  pending = 0;
   const I = it(), z = ui.size, S = SZ[z];
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   for (const f of framesNow()) {
@@ -347,6 +348,7 @@ function chip() {
   let t = `<span class="num">${Math.round(view.z * 100)}%</span>`;
   if (l) { const q = getQ(I, ui.size, l); t = `<b>${esc(l.label || l.id)}</b> · <span class="num">x ${Math.round(q.x)} · y ${Math.round(q.y)} · ${Math.round((q.s ?? 1) * 1000) / 10}%${q.r ? ' · ' + r3(q.r) + '°' : ''}</span> · ` + t; }
   else t = '点画面选一层；空白处拖动 = 平移 · ' + t;
+  if (pending) t = '<b>图片加载中…</b> · ' + t;
   $('#chip').innerHTML = t;
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -885,8 +887,9 @@ async function doConfirm() {
     $('#ok1').onclick = closeModal;
   } catch (e) {
     const t = JSON.stringify(p, null, 1), ok = await copyText(t);
-    c.className = 'cfm warnc'; c.textContent = `没存上（${e.message || e}）。` + (ok ? `JSON 已复制，发给 Claude 即可 · 确认码 ${p.code}` : `请在弹窗里复制 JSON 发给 Claude · 确认码 ${p.code}`);
-    modal(`<h2>没存上</h2><p>原因：${esc(e.name === 'AbortError' ? '保存服务超时' : (e.message || e))}</p><p>${ok ? 'JSON 已经复制好了，' : ''}把下面的 JSON 和确认码一起发给 Claude 就行：</p><div class="code">${p.code}</div><textarea id="fb" readonly></textarea><div class="acts"><button class="btn" id="fb-copy">复制 JSON</button><button class="primary" id="fb-ok">好</button></div>`);
+    const why = e.name === 'AbortError' ? '保存服务超时' : /fetch|network|load/i.test(e.message || '') ? '连不上保存服务（网络不通，或 Vicky 那台电脑没开）' : (e.message || String(e));
+    c.className = 'cfm warnc'; c.textContent = `没存上（${why}）。` + (ok ? `JSON 已复制，发给 Claude 即可 · 确认码 ${p.code}` : `请在弹窗里复制 JSON 发给 Claude · 确认码 ${p.code}`);
+    modal(`<h2>没存上</h2><p>原因：${esc(why)}</p><p>${ok ? 'JSON 已经复制好了，' : ''}把下面的 JSON 和确认码一起发给 Claude 就行：</p><div class="code">${p.code}</div><textarea id="fb" readonly></textarea><div class="acts"><button class="btn" id="fb-copy">复制 JSON</button><button class="primary" id="fb-ok">好</button></div>`);
     $('#fb').value = t; $('#fb-copy').onclick = async () => toast(await copyText(t) ? '已复制' : '没能复制，请长按全选复制');
     $('#fb-ok').onclick = closeModal;
   } finally { bs.forEach(b => b.disabled = false); saving = false; }
@@ -907,5 +910,6 @@ window.addEventListener('resize', layout);
 fixCtx(); preload(it());
 layout(); refresh(); ovBuild(); fit();
 setTimeout(() => $('#loading').remove(), 50);
-window.__vc = { get pos() { return pos; }, ui, view, payload, outPos, fit, travel, select, setSize, setItem, setCmp, nudge };   // 自测脚本用
+setTimeout(() => C.items.forEach(preload), 2500);   // 其余条目的图后台预载，切换时不用等
+window.__vc = { get pending() { return pending; }, get pos() { return pos; }, ui, view, payload, outPos, fit, travel, select, setSize, setItem, setCmp, nudge };   // 自测脚本用
 })();
