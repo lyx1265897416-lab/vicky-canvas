@@ -1,0 +1,689 @@
+{
+ "id": "narra-covers-1208",
+ "name": "Narra 封面 · 12-08",
+ "desc": "三部剧的标题和底图位置；默认 = 12-08 确认版（第 3 版 E334C7）",
+ "itemLabel": "剧",
+ "output": {
+  "v": "1208t",
+  "extra": {
+   "card_t": {
+    "crackhigh": 0,
+    "heroacad": 120,
+    "academia": 320
+   }
+  }
+ },
+ "sizes": [
+  {
+   "id": "x23",
+   "label": "2:3",
+   "w": 1080,
+   "h": 1620
+  },
+  {
+   "id": "c11",
+   "label": "3:4 卡片",
+   "w": 1080,
+   "h": 1440,
+   "framesLabel": "App 里四种 1:1 方框的裁切位置（只作参考）",
+   "guides": [
+    {
+     "type": "hline",
+     "at": 0.1,
+     "label": "10%",
+     "tone": "safe",
+     "snap": true
+    },
+    {
+     "type": "hline",
+     "at": 0.79,
+     "label": "79%",
+     "tone": "safe",
+     "snap": true
+    },
+    {
+     "type": "rect",
+     "x": 0.7,
+     "y": 0.75,
+     "w": 0.3,
+     "h": 0.25,
+     "label": "播放键区",
+     "tone": "danger",
+     "warn": true
+    },
+    {
+     "type": "frame",
+     "x": 0,
+     "y": 0.1,
+     "w": 1,
+     "h": 0.75,
+     "r": 0.21429,
+     "tone": "ref",
+     "snap": false
+    },
+    {
+     "type": "frame",
+     "x": 0,
+     "y": 0.05875,
+     "w": 1,
+     "h": 0.75,
+     "r": 0.21429,
+     "tone": "ref",
+     "snap": false
+    },
+    {
+     "type": "frame",
+     "x": 0,
+     "y": 0.055,
+     "w": 1,
+     "h": 0.75,
+     "r": 0.21429,
+     "tone": "ref",
+     "snap": false
+    },
+    {
+     "type": "frame",
+     "x": 0,
+     "y": 0.045,
+     "w": 1,
+     "h": 0.75,
+     "r": 0.21429,
+     "tone": "ref",
+     "snap": false
+    }
+   ],
+   "previews": {
+    "of": "c11",
+    "label": "App 里 1:1 方框（按 3:4 卡片裁）",
+    "crops": [
+     {
+      "label": "题材格",
+      "x": 0,
+      "y": 0.1,
+      "w": 1,
+      "h": 0.75,
+      "r": 0.21429
+     },
+     {
+      "label": "解锁弹窗",
+      "x": 0,
+      "y": 0.05875,
+      "w": 1,
+      "h": 0.75,
+      "r": 0.21429
+     },
+     {
+      "label": "迷你播放器",
+      "x": 0,
+      "y": 0.055,
+      "w": 1,
+      "h": 0.75,
+      "r": 0.21429
+     },
+     {
+      "label": "继续收听",
+      "x": 0,
+      "y": 0.045,
+      "w": 1,
+      "h": 0.75,
+      "r": 0.21429
+     }
+    ]
+   }
+  },
+  {
+   "id": "m7",
+   "label": "9:16",
+   "w": 1080,
+   "h": 1920
+  },
+  {
+   "id": "sq",
+   "label": "1:1 专用图",
+   "w": 1080,
+   "h": 1080,
+   "previews": {
+    "of": "c11",
+    "label": "App 里 1:1 方框（按 3:4 卡片裁）",
+    "crops": [
+     {
+      "label": "题材格",
+      "x": 0,
+      "y": 0.1,
+      "w": 1,
+      "h": 0.75,
+      "r": 0.21429
+     },
+     {
+      "label": "解锁弹窗",
+      "x": 0,
+      "y": 0.05875,
+      "w": 1,
+      "h": 0.75,
+      "r": 0.21429
+     },
+     {
+      "label": "迷你播放器",
+      "x": 0,
+      "y": 0.055,
+      "w": 1,
+      "h": 0.75,
+      "r": 0.21429
+     },
+     {
+      "label": "继续收听",
+      "x": 0,
+      "y": 0.045,
+      "w": 1,
+      "h": 0.75,
+      "r": 0.21429
+     }
+    ]
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "crackhigh",
+   "name": "Below the Ring",
+   "bases": {
+    "x23": {
+     "w": 1080,
+     "h": 1620,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/crackhigh-base0.1e7383be57.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/crackhigh-base1.9136c2bfee.jpg",
+       "compare": true
+      }
+     ]
+    },
+    "c11": {
+     "w": 1080,
+     "h": 1920,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/crackhigh-base2.e6f0bf8525.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/crackhigh-base3.dd65705b0c.jpg",
+       "compare": true
+      }
+     ]
+    },
+    "m7": {
+     "w": 1080,
+     "h": 1920,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/crackhigh-base2.e6f0bf8525.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/crackhigh-base3.dd65705b0c.jpg",
+       "compare": true
+      }
+     ]
+    },
+    "sq": {
+     "w": 1080,
+     "h": 1920,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/crackhigh-base2.e6f0bf8525.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/crackhigh-base3.dd65705b0c.jpg",
+       "compare": true
+      }
+     ]
+    }
+   },
+   "layers": [
+    {
+     "id": "base",
+     "type": "base",
+     "label": "底图"
+    },
+    {
+     "id": "title",
+     "type": "image",
+     "label": "标题",
+     "adjust": [
+      "x",
+      "y",
+      "s"
+     ],
+     "dragAxis": "y",
+     "scale": [
+      0.5,
+      1.5
+     ],
+     "src": "img/crackhigh-title.ae5b0e85d4.webp",
+     "w": 788,
+     "h": 390,
+     "gb": [
+      0,
+      1,
+      775,
+      377
+     ]
+    }
+   ],
+   "defaults": {
+    "x23": {
+     "base": {
+      "x": 0,
+      "y": 0,
+      "s": 1
+     },
+     "title": {
+      "x": 155,
+      "y": 1211,
+      "s": 1
+     }
+    },
+    "c11": {
+     "base": {
+      "x": 0,
+      "y": 0,
+      "s": 1
+     },
+     "title": {
+      "x": 155,
+      "y": 886,
+      "s": 1
+     }
+    },
+    "m7": {
+     "base": {
+      "x": 0,
+      "y": 0,
+      "s": 1
+     },
+     "title": {
+      "x": 155,
+      "y": 1507,
+      "s": 1
+     }
+    },
+    "sq": {
+     "base": {
+      "x": 0,
+      "y": -79,
+      "s": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "academia",
+   "name": "Awakened: Rank & Rival",
+   "bases": {
+    "x23": {
+     "w": 1080,
+     "h": 1620,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/academia-base0.fcad0c2401.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/academia-base1.71c6770299.jpg",
+       "compare": true
+      }
+     ]
+    },
+    "c11": {
+     "w": 1080,
+     "h": 1920,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/academia-base2.f6fc21ce4e.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/academia-base3.e9f3aacf1d.jpg",
+       "compare": true
+      }
+     ]
+    },
+    "m7": {
+     "w": 1080,
+     "h": 1920,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/academia-base2.f6fc21ce4e.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/academia-base3.e9f3aacf1d.jpg",
+       "compare": true
+      }
+     ]
+    },
+    "sq": {
+     "w": 1080,
+     "h": 1920,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/academia-base2.f6fc21ce4e.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/academia-base3.e9f3aacf1d.jpg",
+       "compare": true
+      }
+     ]
+    }
+   },
+   "layers": [
+    {
+     "id": "base",
+     "type": "base",
+     "label": "底图"
+    },
+    {
+     "id": "top",
+     "type": "image",
+     "label": "蓝色顶标",
+     "adjust": [
+      "x",
+      "y",
+      "s"
+     ],
+     "dragAxis": "y",
+     "scale": [
+      0.5,
+      1.5
+     ],
+     "src": "img/academia-top.b87f2e51f5.webp",
+     "w": 1020,
+     "h": 230,
+     "gb": [
+      1,
+      0,
+      1020,
+      230
+     ]
+    },
+    {
+     "id": "fg",
+     "type": "image",
+     "label": "人物（压在蓝字上）",
+     "follow": "base",
+     "srcBySize": {
+      "x23": "img/academia-fg-x23.71298972ef.webp",
+      "c11": "img/academia-fg-c11.3e588ba7f0.webp",
+      "m7": "img/academia-fg-c11.3e588ba7f0.webp"
+     }
+    },
+    {
+     "id": "pink",
+     "type": "image",
+     "label": "粉色大字",
+     "adjust": [
+      "x",
+      "y",
+      "s"
+     ],
+     "dragAxis": "y",
+     "bleedOk": true,
+     "scale": [
+      0.5,
+      1.5
+     ],
+     "src": "img/academia-pink.65f16cc27e.webp",
+     "w": 1150,
+     "h": 770,
+     "gb": [
+      1,
+      1,
+      1148,
+      770
+     ]
+    }
+   ],
+   "defaults": {
+    "x23": {
+     "base": {
+      "x": 0,
+      "y": 0,
+      "s": 1
+     },
+     "top": {
+      "x": 40,
+      "y": 25,
+      "s": 1
+     },
+     "pink": {
+      "x": -31,
+      "y": 890,
+      "s": 1
+     }
+    },
+    "c11": {
+     "base": {
+      "x": 0,
+      "y": -320,
+      "s": 1
+     },
+     "top": {
+      "x": 40,
+      "y": 22,
+      "s": 1
+     },
+     "pink": {
+      "x": -31,
+      "y": 706,
+      "s": 1
+     }
+    },
+    "m7": {
+     "base": {
+      "x": 0,
+      "y": 0,
+      "s": 1
+     },
+     "top": {
+      "x": 40,
+      "y": 30,
+      "s": 1
+     },
+     "pink": {
+      "x": -31,
+      "y": 1197,
+      "s": 1
+     }
+    },
+    "sq": {
+     "base": {
+      "x": 0,
+      "y": -399,
+      "s": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "heroacad",
+   "name": "Horizon Isle: Unregistered",
+   "bases": {
+    "x23": {
+     "w": 1080,
+     "h": 1620,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/heroacad-base0.a50d7358a2.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/heroacad-base1.8c326f3615.jpg",
+       "compare": true
+      }
+     ]
+    },
+    "c11": {
+     "w": 1080,
+     "h": 1920,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/heroacad-base2.ee90e3f62b.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/heroacad-base3.7be11bb8ab.jpg",
+       "compare": true
+      }
+     ]
+    },
+    "m7": {
+     "w": 1080,
+     "h": 1920,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/heroacad-base2.ee90e3f62b.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/heroacad-base3.7be11bb8ab.jpg",
+       "compare": true
+      }
+     ]
+    },
+    "sq": {
+     "w": 1080,
+     "h": 1920,
+     "variants": [
+      {
+       "id": "plain",
+       "label": "纯底图",
+       "src": "img/heroacad-base2.ee90e3f62b.jpg"
+      },
+      {
+       "id": "orig",
+       "label": "原版对照",
+       "src": "img/heroacad-base3.7be11bb8ab.jpg",
+       "compare": true
+      }
+     ]
+    }
+   },
+   "layers": [
+    {
+     "id": "base",
+     "type": "base",
+     "label": "底图"
+    },
+    {
+     "id": "title",
+     "type": "image",
+     "label": "标题",
+     "adjust": [
+      "x",
+      "y",
+      "s"
+     ],
+     "dragAxis": "y",
+     "scale": [
+      0.5,
+      1.5
+     ],
+     "src": "img/heroacad-title.a4ab539fc9.webp",
+     "w": 1032,
+     "h": 311,
+     "gb": [
+      4,
+      3,
+      1018,
+      288
+     ]
+    }
+   ],
+   "defaults": {
+    "x23": {
+     "base": {
+      "x": 0,
+      "y": 0,
+      "s": 1
+     },
+     "title": {
+      "x": 34,
+      "y": 1258,
+      "s": 1
+     }
+    },
+    "c11": {
+     "base": {
+      "x": 0,
+      "y": -120,
+      "s": 1
+     },
+     "title": {
+      "x": 34,
+      "y": 931,
+      "s": 1
+     }
+    },
+    "m7": {
+     "base": {
+      "x": 0,
+      "y": 0,
+      "s": 1
+     },
+     "title": {
+      "x": 34,
+      "y": 1549,
+      "s": 1
+     }
+    },
+    "sq": {
+     "base": {
+      "x": 0,
+      "y": -199,
+      "s": 1
+     }
+    }
+   }
+  }
+ ],
+ "rev": "2bfd7d802d"
+}

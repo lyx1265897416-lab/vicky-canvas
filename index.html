@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="robots" content="noindex">
+<title>Vicky 调图</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0d;color:#ecebe8;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:44px 22px 60px}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:.01em}
+.sub{color:#8d8c93;font-size:13px;margin:6px 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+a.card{display:block;text-decoration:none;color:inherit;background:#141417;border:1px solid #232328;border-radius:14px;overflow:hidden;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:#3a3a42;transform:translateY(-2px)}
+.thumb{height:200px;background:#0f0f12;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;overflow:hidden}
+.thumb img{height:100%;flex:0 1 auto;min-width:0;width:calc((100% - 16px)/3);border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.06);object-fit:cover}
+.meta{padding:12px 14px 14px}
+.meta b{display:block;font-weight:600;font-size:14px}
+.meta p{margin:4px 0 0;color:#8d8c93;font-size:12.5px;line-height:1.5}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tags span{font-size:11px;color:#b9b8bd;background:#1e1e23;border-radius:5px;padding:1px 7px}
+.empty{color:#8d8c93}
+footer{margin-top:40px;color:#5f5e66;font-size:12px}
+</style></head><body><main>
+<h1>Vicky 调图</h1>
+<div class="sub">拖文字、调底图、看多个尺寸，调好点「确认」直接存给 Claude。</div>
+<div class="grid" id="g"><div class="empty">加载中…</div></div>
+<footer>每个项目单独一个链接；手机和电脑都能用。</footer>
+</main>
+<script>
+(async () => {
+  const p = new URLSearchParams(location.search).get('p');
+  if (p) { location.replace('edit.html?p=' + encodeURIComponent(p)); return; }
+  const g = document.getElementById('g');
+  try {
+    const list = await (await fetch('projects/index.json', { cache: 'no-cache' })).json();
+    g.innerHTML = '';
+    if (!list.length) g.innerHTML = '<div class="empty">还没有项目</div>';
+    for (const x of list) {
+      const a = document.createElement('a'); a.className = 'card'; a.href = 'edit.html?p=' + encodeURIComponent(x.id);
+      const th = document.createElement('div'); th.className = 'thumb';
+      for (const c of (x.covers || []).slice(0, 3)) { const im = new Image(); im.loading = 'lazy'; im.src = 'projects/' + x.id + '/' + c; im.alt = ''; th.append(im); }
+      const m = document.createElement('div'); m.className = 'meta';
+      const b = document.createElement('b'); b.textContent = x.name;
+      const d = document.createElement('p'); d.textContent = x.desc || '';
+      const t = document.createElement('div'); t.className = 'tags';
+      for (const s of [x.items > 1 ? x.items + ' 个' + (x.itemLabel || '条目') : '', ...(x.sizes || []), x.updated ? '更新 ' + x.updated : ''].filter(Boolean)) { const sp = document.createElement('span'); sp.textContent = s; t.append(sp); }
+      m.append(b, d, t); a.append(th, m); g.append(a);
+    }
+  } catch (e) { g.innerHTML = '<div class="empty">读不到项目列表</div>'; }
+})();
+</script>
+</body></html>

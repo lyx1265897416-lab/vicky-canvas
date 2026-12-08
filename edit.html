@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141417">
+<meta name="robots" content="noindex">
+<title>调图</title>
+<link rel="stylesheet" href="assets/app.css?v=1">
+</head><body>
+<div id="app">
+  <header id="top">
+    <a class="ibtn" href="./" title="所有项目" aria-label="所有项目"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="title d-only"><b id="pname">调图</b><span id="stbadge"></span></div>
+    <select id="item-sel" class="sel m-only" aria-label="切换条目"></select>
+    <div class="vsep d-only"></div>
+    <div class="mrow2" style="display:contents">
+      <div id="sizes" class="seg" role="tablist"></div>
+      <div id="variants" class="seg"></div>
+      <button id="cmp-m" class="btn m-only" style="height:30px">对照</button>
+    </div>
+    <div class="sp d-only"></div>
+    <button class="ibtn d-only" id="undo" title="撤销 ⌘Z"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="ibtn d-only" id="redo" title="重做 ⇧⌘Z"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+    <div class="vsep d-only"></div>
+    <button class="ibtn d-only" id="zout" title="缩小 −"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button class="ibtn d-only zoomv" id="zval" title="点一下 = 100%（⇧0）">100%</button>
+    <button class="ibtn d-only" id="zin" title="放大 +"><svg class="i" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button class="ibtn d-only" id="zfit" title="适应屏幕 ⇧1"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <div class="vsep d-only"></div>
+    <div id="cmp-seg" class="seg d-only" title="对照：C 键一键切换"></div>
+    <button class="ibtn" id="more" title="更多" aria-label="更多"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+    <button class="ibtn" id="help-btn" title="帮助" aria-label="帮助"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 014.8.9c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17.2v.1"/></svg></button>
+    <button class="primary d-only" id="confirm"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>确认</button>
+  </header>
+
+  <aside id="left" class="panel sheet">
+    <div class="sheet-h m-only" style="display:none">图层<button class="ibtn" data-close>完成</button></div>
+    <section id="items-sec" class="d-only"><h3 id="items-h">条目</h3><div id="items"></div></section>
+    <section><h3>图层<span class="sp"></span><span style="font-weight:400;letter-spacing:0;color:var(--mut2)">点选 · 显示 · 锁定</span></h3><div id="layers"></div></section>
+    <section id="ov-sec"><h3>尺寸总览</h3><div id="ov-home"><div id="overview"></div></div></section>
+  </aside>
+
+  <main id="stage"><canvas id="cv"></canvas><div id="chip"></div><div id="loading">加载中…</div></main>
+
+  <aside id="right" class="panel sheet">
+    <div class="sheet-h m-only" style="display:none">属性<button class="ibtn" data-close>完成</button></div>
+    <section id="prop-sec"><h3>属性</h3><div id="props"></div></section>
+    <section><h3>重置</h3><div class="btns">
+      <button class="btn" id="rs-layer">重置本层</button><button class="btn" id="rs-size">重置本尺寸</button><button class="btn warn" id="rs-all">全部重置</button></div></section>
+    <section><h3>检查</h3><div id="msgs"></div></section>
+    <section id="pv-sec" style="display:none"><h3 id="pv-h">裁切预览</h3><div id="previews"></div></section>
+    <section><h3>确认</h3>
+      <button class="primary" id="confirm2"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>确认（存给 Claude）</button>
+      <div class="cfm" id="cfm">所有条目、所有尺寸的位置一起存；重复确认会存成新的一版，旧版都留着。</div>
+      <div class="cfm" id="last"></div>
+    </section>
+  </aside>
+
+  <div id="strip" class="m-only"></div>
+  <nav id="bar" class="m-only">
+    <button id="m-layers"><svg class="i" viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg>图层</button>
+    <button id="m-props"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>属性</button>
+    <button id="m-ov" class="on"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="5" height="14" rx="1"/><rect x="10.5" y="7" width="4.5" height="10" rx="1"/><rect x="17" y="8.5" width="4" height="7" rx="1"/></svg>总览</button>
+    <button id="m-undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>撤销</button>
+    <button id="m-redo"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg>重做</button>
+    <button id="m-fit"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>适应</button>
+    <button id="m-reset"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 102.3-5.6"/><path d="M4 4v4h4"/></svg>重置</button>
+    <button id="m-confirm" class="pri"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>确认</button>
+  </nav>
+<div id="scrim"></div>
+</div>
+<div id="menu" role="menu"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+<script src="assets/app.js?v=1"></script>
+</body></html>

@@ -1,0 +1,21 @@
+[
+ {
+  "id": "narra-covers-1208",
+  "name": "Narra 封面 · 12-08",
+  "desc": "三部剧的标题和底图位置；默认 = 12-08 确认版（第 3 版 E334C7）",
+  "items": 3,
+  "itemLabel": "剧",
+  "sizes": [
+   "2:3",
+   "3:4 卡片",
+   "9:16",
+   "1:1 专用图"
+  ],
+  "updated": "12-08",
+  "covers": [
+   "thumb/crackhigh-x23.2bfd7d802d.jpg",
+   "thumb/academia-x23.2bfd7d802d.jpg",
+   "thumb/heroacad-x23.2bfd7d802d.jpg"
+  ]
+ }
+]
