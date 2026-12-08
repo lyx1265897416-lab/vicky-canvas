@@ -880,7 +880,7 @@ async function doConfirm() {
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.err || ('HTTP ' + r.status));
     c.className = 'cfm okc'; c.textContent = `已保存 ✓ 第 ${j.n} 版 · ${j.saved_at} · 确认码 ${j.code}${j.selftest ? '（自测，不算确认）' : '（Claude 那边已经能读到）'}`;
-    $('#last').textContent = '';
+    $('#last').textContent = `上次确认：第 ${j.n} 版 · ${j.saved_at} · 确认码 ${j.code}`;
     modal(`<h2>已保存 ✓</h2><p>第 <b>${j.n}</b> 版 · ${esc(j.saved_at)}${j.selftest ? ' · 自测，不算确认' : ''}</p><p>确认码</p><div class="code">${esc(j.code)}</div><p style="color:var(--mut)">Claude 那边已经能读到。之后再改再确认，会存成新的一版，旧版都留着。</p><div class="acts"><button class="primary" id="ok1">好</button></div>`);
     $('#ok1').onclick = closeModal;
   } catch (e) {

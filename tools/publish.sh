@@ -21,9 +21,9 @@ for i in $(seq 1 60); do
   sleep 5
 done
 for u in "" "edit.html" "projects/index.json"; do
-  printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "$BASE$u?t=$(date +%s)")" "$BASE$u"
+  printf '%s %s\n' "$(curl -s --noproxy '*' -o /dev/null -w '%{http_code}' "$BASE$u?t=$(date +%s)")" "$BASE$u"
 done
 for p in projects/*/config.json; do
   id=$(basename "$(dirname "$p")")
-  printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "${BASE}projects/$id/config.json?t=$(date +%s)")" "${BASE}edit.html?p=$id"
+  printf '%s %s\n' "$(curl -s --noproxy '*' -o /dev/null -w '%{http_code}' "${BASE}projects/$id/config.json?t=$(date +%s)")" "${BASE}edit.html?p=$id"
 done
