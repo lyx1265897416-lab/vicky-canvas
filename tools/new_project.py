@@ -13,7 +13,7 @@
   --compare  [尺寸/]标签=路径            对照图（原版之类），只用来对比，不能叠文字
   --layer    标签=透明PNG[@参数]         参数：x / y（左上角像素）或 cx / cy（中心在画框的比例，默认 0.5）、s 缩放、
                                         adjust=x+y+s+r+o（能调的属性，默认 --adjust）、axis=y（拖动默认只上下）、bleed=1（允许出血）、
-                                        scale=0.5-1.5（缩放范围）
+                                        scale=0.5-1.5（缩放范围）、id=title（层 id，不写自动起）
   --text     标签=文字[@参数]            纯文字层：size / color / weight / font / align / lh（行高）/ ls（字距），位置参数同上
   --adjust   默认可调属性，x,y,s（可加 r 旋转、o 透明度、t 改文字）
   --guide    尺寸/类型=参数              参考线：尺寸/hline=0.1:标签 · 尺寸/vline=0.5 · 尺寸/rect=x,y,w,h:标签（比例）· 尺寸/safe=上,右,下,左（比例）
@@ -38,7 +38,6 @@ import vc  # noqa: E402
 
 def size_id(label, used):
     s = re.sub(r'[^a-z0-9]+', 'x', label.lower()).strip('x') or 's'
-    s = s if s[0].isalpha() else 's' + s
     base, n = s, 2
     while s in used:
         s, n = f'{base}{n}', n + 1
@@ -189,7 +188,7 @@ def build(spec, force=False):
                 out['defaults'][z]['base'] = vc.cover(SZ[z]['w'], SZ[z]['h'], d['w'], d['h'])
         used = set()
         for L in it.get('layers') or []:
-            lid = L.get('id') or lid_of(L['label'], used)
+            lid = L.get('id') or (L.get('p') or {}).get('id') or lid_of(L['label'], used)
             used.add(lid)
             p = L.get('p') or {}
             lay = {'id': lid, 'type': L.get('type', 'image'), 'label': L['label']}
