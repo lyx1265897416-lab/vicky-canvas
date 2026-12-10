@@ -35,6 +35,7 @@ const PALS = {
 };
 const TH = window.VCTheme || { current: () => 'dark', mode: () => 'auto', set() {}, onChange() {}, label: () => '' };
 let PAL = PALS[TH.current()] || PALS.dark;
+const OWNER = window.VCOwner || { is: () => false, headers: h => h || {} };   // 本人 / 访客（assets/owner.js）
 
 // ───────── 配置 ─────────
 if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(PID)) { location.replace('./'); return; }
@@ -947,16 +948,17 @@ async function gateway() {
   const j = await r.json(); if (!j.gateway) throw new Error('找不到保存服务地址'); return j.gateway.replace(/\/$/, '');
 }
 async function lastConfirm() {
+  if (!OWNER.is()) return;   // 访客不查（gateway 也不给）
   try {
     const g = await gateway(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
-    const r = await fetch(`${g}/canvas-confirm/latest?p=${encodeURIComponent(PID)}${SELFTEST ? '&selftest=1' : ''}`, { signal: ctl.signal }); clearTimeout(tm);
+    const r = await fetch(`${g}/canvas-confirm/latest?p=${encodeURIComponent(PID)}${SELFTEST ? '&selftest=1' : ''}`, { headers: OWNER.headers(), signal: ctl.signal }); clearTimeout(tm);
     const j = await r.json();
     $('#last').textContent = j.ok && !j.none ? `上次确认：第 ${j.n} 版 · ${j.saved_at} · 确认码 ${j.code}` : j.ok ? '还没有确认过' : '';
   } catch (e) { $('#last').textContent = ''; }
 }
 let saving = false;
 async function doConfirm() {
-  if (saving) return; saving = true;
+  if (saving || !OWNER.is()) return; saving = true;
   const bs = [$('#confirm'), $('#confirm2'), $('#m-confirm')]; bs.forEach(b => b.disabled = true);
   const c = $('#cfm'); c.className = 'cfm'; c.textContent = '正在保存…'; toast('正在保存…');
   const p = await payload();
@@ -965,7 +967,7 @@ async function doConfirm() {
     for (const l of userLayers()) {   // 抠图层的图片先传到电脑（同一张只存一份）
       c.textContent = `正在上传抠图「${l.label}」…`;
       const c2 = new AbortController(), t2 = setTimeout(() => c2.abort(), 60000);
-      const ra = await fetch(`${g}/canvas-confirm/asset?p=${encodeURIComponent(PID)}${SELFTEST ? '&selftest=1' : ''}`, { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: l.user.blob, signal: c2.signal });
+      const ra = await fetch(`${g}/canvas-confirm/asset?p=${encodeURIComponent(PID)}${SELFTEST ? '&selftest=1' : ''}`, { method: 'POST', headers: OWNER.headers({ 'Content-Type': 'image/png' }), body: l.user.blob, signal: c2.signal });
       clearTimeout(t2);
       const ja = await ra.json().catch(() => ({}));
       if (!ra.ok || !ja.ok) throw new Error('抠图上传失败：' + (ja.err || 'HTTP ' + ra.status));
@@ -973,7 +975,7 @@ async function doConfirm() {
     }
     c.textContent = '正在保存…';
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
-    const r = await fetch(g + '/canvas-confirm/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), signal: ctl.signal });
+    const r = await fetch(g + '/canvas-confirm/save', { method: 'POST', headers: OWNER.headers({ 'Content-Type': 'application/json' }), body: JSON.stringify(p), signal: ctl.signal });
     clearTimeout(tm);
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.err || ('HTTP ' + r.status));
@@ -991,6 +993,7 @@ async function doConfirm() {
   } finally { bs.forEach(b => b.disabled = false); saving = false; }
 }
 $('#confirm').onclick = doConfirm; $('#confirm2').onclick = doConfirm; $('#m-confirm').onclick = doConfirm;
+$('#export-btn').onclick = ioDialog; $('#export2').onclick = ioDialog; $('#m-export').onclick = ioDialog;   // 访客（没开本人模式）用导出代替确认
 
 // ───────── 布局（手机 / 电脑）─────────
 let mobile = null;

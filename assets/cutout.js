@@ -96,11 +96,14 @@ async function runModel(id, src, onp) {
 function OffscreenCanvasOr(w, hh) { if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, hh); const c = document.createElement('canvas'); c.width = w; c.height = hh; return c; }
 
 // ───────── 高质量（电脑）─────────
+// 只对 Vicky 本人开放（assets/owner.js 存的钥匙；gateway 按请求头 X-Canvas-Key 校验）
+const OWNER = () => window.VCOwner || { is: () => false, headers: h => h || {} };
 async function hqStatus(gateway) {
+  if (!OWNER().is()) return 'visitor';
   try {
     const g = await gateway(), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
-    const r = await fetch(g + '/canvas-confirm/hq', { signal: ctl.signal }); clearTimeout(t);
-    const j = await r.json(); return j.ok && j.ready ? 'ready' : 'missing';
+    const r = await fetch(g + '/canvas-confirm/hq', { headers: OWNER().headers(), signal: ctl.signal }); clearTimeout(t);
+    const j = await r.json(); return !j.ok ? 'offline' : j.owner === false ? 'badkey' : j.ready ? 'ready' : 'missing';
   } catch (e) { return 'offline'; }
 }
 async function runHQ(gateway, src) {
@@ -110,7 +113,7 @@ async function runHQ(gateway, src) {
   const g = await gateway(), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 160000);
   const t0 = performance.now();
   let r;
-  try { r = await fetch(g + '/canvas-confirm/cutout', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob, signal: ctl.signal }); }
+  try { r = await fetch(g + '/canvas-confirm/cutout', { method: 'POST', headers: OWNER().headers({ 'Content-Type': 'image/jpeg' }), body: blob, signal: ctl.signal }); }
   catch (e) { throw new Error(e.name === 'AbortError' ? '电脑算太久了（超时）' : '连不上电脑（保存服务没开或网络不通）'); }
   finally { clearTimeout(t); }
   const j = await r.json().catch(() => ({}));
@@ -249,7 +252,7 @@ export async function openCutout(opt = {}) {
   // 方式
   const modes = () => [
     ...(M ? Object.entries(M.models).map(([id, m]) => ({ id, t: '快速 · ' + m.label, d: `${m.hint}；在浏览器里算，不上传图片。第一次要下载约 ${mb(m.parts.reduce((a, p) => a + p[1], 0) + M.ort.wasmBytes)}，之后秒开` })) : []),
-    ...(gateway ? [{ id: 'hq', t: '高质量 · 电脑', d: st.hq === 'ready' ? '图片发到 Vicky 电脑上用 BiRefNet 算，头发、复杂背景更干净；一张十几秒' : st.hq === 'checking' ? '正在看电脑在不在线…' : st.hq === 'missing' ? '电脑上还没装高质量模型' : '连不上电脑（保存服务没开或网络不通）', off: st.hq !== 'ready' }] : []),
+    ...(gateway ? [{ id: 'hq', t: '高质量 · 电脑', d: st.hq === 'ready' ? '图片发到 Vicky 电脑上用 BiRefNet 算，头发、复杂背景更干净；一张十几秒' : st.hq === 'checking' ? '正在看电脑在不在线…' : st.hq === 'missing' ? '电脑上还没装高质量模型' : st.hq === 'visitor' ? '只对 Vicky 本人开放（在她的电脑上算）；可以用上面的快速抠图' : st.hq === 'badkey' ? '这台设备的本人钥匙不对，重新打开一次 Vicky 的本人链接' : '连不上电脑（保存服务没开或网络不通）', off: st.hq !== 'ready' }] : []),
   ];
   const drawModes = () => {
     const box = $('#cut-modes', root); box.innerHTML = '';

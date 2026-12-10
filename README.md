@@ -21,6 +21,7 @@ edit.html               工具页（?p=<id>）
 cutout.html             单独的抠图页（不属于任何项目，只下载）
 assets/app.js, app.css  工具本体（所有项目共用，加项目不用改）
 assets/theme.js         深色 / 浅色（所有页面 <head> 里同步加载）
+assets/owner.js         本人 / 访客（所有页面 <head> 里同步加载，见第 4 节「只对本人开放」）
 assets/cutout.js        抠图模块（ES module，编辑页点「抠图」时才 import）
 assets/vendor/ort/      onnxruntime-web 1.31.1（MIT）：ort.webgpu.min.mjs + asyncify 的 mjs / wasm（WebGPU 和 WASM 共用这一份）
 models/models.json      浏览器抠图模型清单（分片、大小、哈希、预处理参数、许可证）
@@ -105,7 +106,7 @@ bash tools/publish.sh "说明"
 
 ## 4. 她点「确认」之后
 
-确认由本机 app-gateway（launchd `com.vicky.realtime.app-gateway`，8870，有公网隧道）收：
+确认由本机 app-gateway（launchd `com.vicky.realtime.app-gateway`，8870，有公网隧道）收（只收带本人钥匙的请求，见本节最后）：
 页面从 `site.json → relays.json → gateway` 拿地址，POST `/canvas-confirm/save`。
 代码在本机 `tools/realtime-relays/canvas_confirm.py`（不在本仓库），按**本机这个仓库里**的 `projects/<id>/config.json` 校验
 （只收 config 里有的条目 / 尺寸 / 层 / 属性，数值有范围，单条 ≤256KB，同一来源每小时 ≤30 次），所以新项目必须先在本机仓库里存在。
@@ -126,6 +127,16 @@ python3 tools/read_confirmed.py <id> --path     # 只要 latest.json 路径
 确认 JSON：`{"project", "v", …output.extra, "exported", "saved_at", "code", "n", "pos": {条目: {尺寸: {层: {"x","y","s"(,"r","o","t")}}}}}`。
 确认码 = `sha256(紧凑 JSON 的 pos)[:6]`，页面和服务各算一遍，对不上会拒收。
 保存失败时页面会自动复制 JSON 并显示确认码，她会直接发过来，存成文件用法一样。
+
+### 只对本人开放（12-09 起）
+
+调图工具挂在公开的作品集（vicky-gallery 创作工坊第 16 个）上，访客也能打开。所以：
+
+- gateway 的 `/canvas-confirm/save`、`/asset`、`/cutout`、`/latest` 要带请求头 `X-Canvas-Key`，等于电脑上 `~/.vicky-canvas/owner_key`（不进仓库）才放行，否则 401。钥匙文件没有 = 谁都不放行。`GET /canvas-confirm/hq` 公开，多回一个 `owner`（钥匙对不对）。
+- 页面：`assets/owner.js` 从 localStorage `vcanvas:owner` 读钥匙，所有请求带上。Vicky 的每台设备打开一次 `…/vicky-canvas/#owner=<钥匙>` 就记住了（钥匙在 `#` 后面，不会发到服务器，读完马上从地址栏抹掉）；`#owner=off` 清掉。
+- 没钥匙 = 访客：`<html data-visitor>`，`.owner-only`（确认按钮、确认面板）藏起来，`.visitor-only`（导出按钮、说明）显示；高质量抠图显示「只对 Vicky 本人开放」。访客照样能调、导出 / 复制 JSON、用浏览器里的快速抠图。
+- 发给 Vicky 的项目链接不用带钥匙（设备记住了）；她换了设备或清了浏览器数据，再发一次带 `#owner=` 的链接。换钥匙：改 `owner_key` 文件（不用重启 gateway），再给她新的链接。
+- 自测：链接带 `&selftest=1` 同样要钥匙（本机浏览器先开一次 `#owner=`，测完 `#owner=off`）。
 
 ## 5. 接到出图脚本
 

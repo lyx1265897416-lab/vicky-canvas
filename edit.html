@@ -6,8 +6,9 @@
 <title>调图</title>
 <link rel="icon" href="data:,">
 <script src="assets/theme.js?v=6e41744f"></script>
-<link rel="stylesheet" href="assets/app.css?v=76b05bc4">
-<link rel="modulepreload" id="cutjs" href="assets/cutout.js?v=92c91547">
+<script src="assets/owner.js?v=4e54c0f1"></script>
+<link rel="stylesheet" href="assets/app.css?v=7fad6ede">
+<link rel="modulepreload" id="cutjs" href="assets/cutout.js?v=74f371f0">
 </head><body>
 <div id="app">
   <header id="top">
@@ -34,7 +35,8 @@
     <button class="ibtn d-only" id="theme-btn" title="外观" aria-label="外观"></button>
     <button class="ibtn" id="more" title="更多" aria-label="更多"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
     <button class="ibtn" id="help-btn" title="帮助" aria-label="帮助"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 014.8.9c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17.2v.1"/></svg></button>
-    <button class="primary d-only" id="confirm"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>确认</button>
+    <button class="btn d-only visitor-only" id="export-btn" title="导出这次调好的位置（JSON）"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>导出</button>
+    <button class="primary d-only owner-only" id="confirm"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>确认</button>
   </header>
 
   <aside id="left" class="panel sheet">
@@ -53,7 +55,11 @@
       <button class="btn" id="rs-layer">重置本层</button><button class="btn" id="rs-size">重置本尺寸</button><button class="btn warn" id="rs-all">全部重置</button></div></section>
     <section><h3>检查</h3><div id="msgs"></div></section>
     <section id="pv-sec" style="display:none"><h3 id="pv-h">裁切预览</h3><div id="previews"></div></section>
-    <section><h3>确认</h3>
+    <section class="visitor-only"><h3>导出</h3>
+      <button class="btn" id="export2"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>导出 / 复制 JSON</button>
+      <div class="cfm">访客模式：可以随便调、导出结果；「确认保存」和「高质量抠图」只对 Vicky 本人开放。</div>
+    </section>
+    <section class="owner-only"><h3>确认</h3>
       <button class="primary" id="confirm2"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>确认（存给 Claude）</button>
       <div class="cfm" id="cfm">所有条目、所有尺寸的位置一起存；重复确认会存成新的一版，旧版都留着。</div>
       <div class="cfm" id="last"></div>
@@ -69,12 +75,13 @@
     <button id="m-redo"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg>重做</button>
     <button id="m-fit"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>适应</button>
     <button id="m-reset"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 102.3-5.6"/><path d="M4 4v4h4"/></svg>重置</button>
-    <button id="m-confirm" class="pri"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>确认</button>
+    <button id="m-export" class="pri visitor-only"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>导出</button>
+    <button id="m-confirm" class="pri owner-only"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>确认</button>
   </nav>
 <div id="scrim"></div>
 </div>
 <div id="menu" role="menu"></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
 <div id="toast"></div>
-<script src="assets/app.js?v=2c687daf"></script>
+<script src="assets/app.js?v=85c21e50"></script>
 </body></html>

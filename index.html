@@ -6,6 +6,7 @@
 <title>Vicky 调图</title>
 <link rel="icon" href="data:,">
 <script src="assets/theme.js?v=6e41744f"></script>
+<script src="assets/owner.js?v=4e54c0f1"></script>
 <style>
 :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;
   --bg:#0b0b0d;--fg:#ecebe8;--mut:#8d8c93;--mut2:#5f5e66;--card:#141417;--cardl:#232328;--cardh:#3a3a42;--well:#0f0f12;--tag:#1e1e23;--tagfg:#b9b8bd;--hair:rgba(255,255,255,.06);--acc:#d8b46e}
@@ -33,12 +34,14 @@ a.card:hover{border-color:var(--cardh);transform:translateY(-2px)}
 .tags span{font-size:11px;color:var(--tagfg);background:var(--tag);border-radius:5px;padding:1px 7px}
 .empty{color:var(--mut)}
 footer{margin-top:40px;color:var(--mut2);font-size:12px}
+[data-visitor] .owner-only{display:none}
+html:not([data-visitor]) .visitor-only{display:none}
 </style></head><body><main>
 <div class="hd"><div><h1>Vicky 调图</h1>
 <div class="sub">拖文字、调底图、看多个尺寸，调好点「确认」直接存给 Claude。</div></div>
 <button class="tbtn" id="tb" title="外观：跟随系统 / 浅色 / 深色"></button></div>
 <div class="grid" id="g"><div class="empty">加载中…</div></div>
-<footer>每个项目单独一个链接；手机和电脑都能用。</footer>
+<footer>每个项目单独一个链接；手机和电脑都能用。<br><span class="visitor-only">访客模式：可以随便调、导出结果；「确认保存」和「高质量抠图」只对 Vicky 本人开放。</span><span class="owner-only">本人模式（这台设备）：可以确认保存、用高质量抠图。</span></footer>
 </main>
 <script>
 (() => {   // 外观切换：跟随系统 → 浅色 → 深色

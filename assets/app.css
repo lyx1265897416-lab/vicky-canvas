@@ -256,3 +256,6 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
   .cut-mode{height:42px}
   .cut-acts .btn{flex:1}
 }
+/* 本人 / 访客（assets/owner.js）：访客看不到确认保存，本人看不到访客说明 */
+[data-visitor] .owner-only{display:none!important}
+html:not([data-visitor]) .visitor-only{display:none!important}

@@ -6,12 +6,13 @@
 <title>抠图 · Vicky 调图</title>
 <link rel="icon" href="data:,">
 <script src="assets/theme.js?v=6e41744f"></script>
-<link rel="stylesheet" href="assets/app.css?v=76b05bc4">
+<script src="assets/owner.js?v=4e54c0f1"></script>
+<link rel="stylesheet" href="assets/app.css?v=7fad6ede">
 </head><body>
 <div id="toast"></div>
 <script type="module">
 // 独立抠图页：不属于任何项目，只做下载。高质量模式照样走电脑上的 gateway（地址从 site.json → relays.json 读）。
-import { openCutout } from './assets/cutout.js?v=92c91547';
+import { openCutout } from './assets/cutout.js?v=74f371f0';
 const Q = new URLSearchParams(location.search);
 let tT = 0;
 const toast = (t, cls = '') => { const e = document.getElementById('toast'); e.textContent = t; e.className = 'show ' + cls; clearTimeout(tT); tT = setTimeout(() => e.className = '', 2600); };
